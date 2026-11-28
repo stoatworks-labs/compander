@@ -1198,6 +1198,93 @@ int checkPresets()
 //---------------------------------------------------------------------------
 // --out, --scene, --bench
 //---------------------------------------------------------------------------
+/// The same instant drawn three times must leave the plugin where drawing it
+/// once does. Resolume draws each instant for its preview, its output and a
+/// thumbnail, with the clock and the spectrum unchanged between, and anything
+/// that steps per call rather than per unit of time runs fast there. A loud
+/// spectrum for five frames, then silence: the audio envelope's fall, frame by
+/// frame, and the picture at the end, from a plugin drawn once per frame and
+/// one drawn three times per frame.
+int checkRepeat( const Options& options )
+{
+	CGLContextObj context = createContext();
+	if( context == nullptr )
+		return 1;
+
+	const int W = options.width, H = options.height;
+	const auto   scene  = makeScene( W, H );
+	const GLuint input  = uploadTexture( scene, W, H );
+	Target       once   = makeTarget( W, H );
+	Target       thrice = makeTarget( W, H );
+
+	Plugin a, b;
+	for( Plugin* plugin : { &a, &b } )
+	{
+		setNeutral( *plugin );
+		applySets( *plugin, options );
+		plugin->SetClockScaleForTest( 1.0 );//seconds, said out loud
+	}
+
+	const int frames = 20;
+	float worst      = 0.0f;
+	float fallOnce = 0.0f, fallThrice = 0.0f;
+	bool  ok         = true;
+
+	for( int frame = 0; frame < frames && ok; ++frame )
+	{
+		const float level = frame < 5 ? 1.0f : 0.0f;
+		const double now  = static_cast< double >( frame ) / 30.0;
+
+		for( Plugin* plugin : { &a, &b } )
+			for( unsigned int bin = 0; bin < static_cast< unsigned int >( Plugin::kAudioBins ); ++bin )
+				plugin->SetParamElementValue( Plugin::PT_AUDIO, bin, level );
+
+		a.SetTime( now );
+		ok = ok && render( a, once, input, W, H );
+		for( int pass = 0; pass < 3 && ok; ++pass )
+		{
+			b.SetTime( now );
+			ok = ok && render( b, thrice, input, W, H );
+		}
+
+		worst = std::max( worst, std::fabs( a.AudioEnvelopeForTest() - b.AudioEnvelopeForTest() ) );
+		if( frame == 6 )
+		{
+			fallOnce   = a.AudioEnvelopeForTest();
+			fallThrice = b.AudioEnvelopeForTest();
+		}
+	}
+
+	if( !ok )
+	{
+		std::fprintf( stderr, "render failed\n" );
+		return 1;
+	}
+
+	const auto pixelsOnce   = readBytes( once );
+	const auto pixelsThrice = readBytes( thrice );
+	int differ              = 0;
+	for( size_t i = 0; i < pixelsOnce.size(); ++i )
+		differ = std::max( differ, std::abs( int( pixelsOnce[ i ] ) - int( pixelsThrice[ i ] ) ) );
+
+	releaseTarget( once );
+	releaseTarget( thrice );
+	glDeleteTextures( 1, &input );
+	CGLSetCurrentContext( nullptr );
+	CGLDestroyContext( context );
+
+	std::printf( "   audio envelope two frames into the silence: %.4f drawn once, %.4f drawn three times\n",
+	             fallOnce, fallThrice );
+	std::printf( "   largest envelope difference over %d frames: %.6f; largest pixel difference: %d\n",
+	             frames, worst, differ );
+
+	// The envelope has to be falling, not gone, or the test proves nothing.
+	const bool pass = worst < 1e-5f && differ == 0 && fallOnce > 0.05f;
+	std::printf( "%s\n", pass ? "OK: drawn once and drawn three times are the same"
+	                          : "FAIL: drawing each frame three times changed what the plugin did" );
+	return pass ? 0 : 1;
+}
+
 int renderFrame( const std::string& path, const Options& options )
 {
 	CGLContextObj context = createContext();
@@ -1589,6 +1676,7 @@ void usage()
 	    "  --transparent         a matched pair with no noise returns the picture\n"
 	    "  --anisotropy          only detail along the scan moves\n"
 	    "  --presets             every preset survives every host\n"
+	    "  --repeat              each frame drawn three times at one time changes nothing\n"
 	    "  --out PATH            render a frame\n"
 	    "  --scene PATH          write the synthetic test scene\n"
 	    "  --sheet PATH          every factory preset on one page\n"
@@ -1664,6 +1752,8 @@ int main( int argc, char** argv )
 		return checkAnisotropy( options );
 	if( mode == "--presets" )
 		return checkPresets();
+	if( mode == "--repeat" )
+		return checkRepeat( options );
 	if( mode == "--out" )
 		return renderFrame( path, options );
 	if( mode == "--scene" )

@@ -1,4 +1,5 @@
 #include "Plugin.h"
+#include "ArenaPresets.h"
 
 //The SDK's umbrella FFGLSDK.h pulls in every other scoped binding but leaves
 //this one out (SDK b1afaf9), so it has to be reached for by hand.
@@ -162,6 +163,11 @@ Plugin::Plugin()
 	audioLevel.fill( 0.0f );
 
 	SetTimeSupported( true );
+
+	// Resolume's own preset menu. The constructor and not InitGL: the SDK
+	// builds a prototype instance when the plugin loads, before Arena lists
+	// its presets, so they are there on the very first launch.
+	stoatworks::arena_presets::installBundled( &compander::diag::info );
 }
 
 //===========================================================================
@@ -692,13 +698,20 @@ void Plugin::UpdateAudio()
 	if( info == nullptr )
 		return;
 
-	const double now = lastNow;
-	const double dt  = ( audioClock >= 0.0 && now > audioClock ) ? now - audioClock : 0.0;
-	audioClock       = now;
+	const double now   = lastNow;
+	const bool   first = audioClock < 0.0;
+	const double dt    = ( !first && now > audioClock ) ? now - audioClock : 0.0;
+	audioClock         = now;
 
 	// Fast up, slow down. A flash that arrives a frame late reads as broken; one
 	// that takes about a sixth of a second to die away reads as intended.
-	const float release = dt > 0.0 ? 1.0f - std::exp( static_cast< float >( -dt / 0.15 ) ) : 1.0f;
+	//
+	// No time passed means no release, not a whole one. The first frame takes
+	// the level outright; after that a zero step is Resolume drawing the same
+	// instant again for its preview and output, and a full release there
+	// dropped every falling level straight to the spectrum on the second
+	// draw: the sixth of a second of fall never happened in Resolume at all.
+	const float release = first ? 1.0f : 1.0f - std::exp( static_cast< float >( -dt / 0.15 ) );
 
 	const size_t bins = std::min( info->elements.size(), audioLevel.size() );
 	for( size_t i = 0; i < bins; ++i )

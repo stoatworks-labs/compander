@@ -1,0 +1,216 @@
+{
+  "SW Compander": {
+    "kind": "effect",
+    "uid": "CM01",
+    "keep": [
+      "Mix",
+      "Sidechain",
+      "Audio",
+      "Audio Amount",
+      "Audio Band",
+      "Audio Tilt",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Two-to-One VCA",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.333,
+          "Emphasis": 0.5,
+          "Link Level": 0.5,
+          "Noise": 0.2,
+          "Headroom": 0.257,
+          "Expand": 0.333,
+          "Tilt": 0.5,
+          "Time Constant": 0.357,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "Two-to-One VCA"
+        }
+      },
+      {
+        "name": "High Density",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.267,
+          "Emphasis": 0.75,
+          "Link Level": 0.5,
+          "Noise": 0.133,
+          "Headroom": 0.161,
+          "Expand": 0.267,
+          "Tilt": 0.5,
+          "Time Constant": 0.442,
+          "Pivot": 0.732,
+          "Max Gain": 0.375,
+          "Preset": "High Density"
+        }
+      },
+      {
+        "name": "Digital Hybrid",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.333,
+          "Emphasis": 0.25,
+          "Link Level": 0.5,
+          "Noise": 0.067,
+          "Headroom": 0.0,
+          "Expand": 0.333,
+          "Tilt": 0.5,
+          "Time Constant": 0.264,
+          "Pivot": 0.823,
+          "Max Gain": 0.625,
+          "Preset": "Digital Hybrid"
+        }
+      },
+      {
+        "name": "Diversity Fade",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.333,
+          "Emphasis": 0.5,
+          "Link Level": 0.25,
+          "Noise": 0.533,
+          "Headroom": 0.257,
+          "Expand": 0.333,
+          "Tilt": 0.5,
+          "Time Constant": 0.536,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "Diversity Fade"
+        }
+      },
+      {
+        "name": "Cheap Handheld",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.667,
+          "Emphasis": 0.917,
+          "Link Level": 0.375,
+          "Noise": 0.4,
+          "Headroom": 0.661,
+          "Expand": 0.467,
+          "Tilt": 0.625,
+          "Time Constant": 0.66,
+          "Pivot": 0.732,
+          "Max Gain": 0.625,
+          "Preset": "Cheap Handheld"
+        }
+      },
+      {
+        "name": "Tape Luma",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.167,
+          "Emphasis": 1.0,
+          "Link Level": 0.5,
+          "Noise": 0.333,
+          "Headroom": 0.757,
+          "Expand": 0.167,
+          "Tilt": 0.65,
+          "Time Constant": 0.179,
+          "Pivot": 0.732,
+          "Max Gain": 0.25,
+          "Preset": "Tape Luma"
+        }
+      },
+      {
+        "name": "Satellite Link",
+        "params": {
+          "Chroma": 1.0,
+          "Compress": 0.267,
+          "Emphasis": 0.583,
+          "Link Level": 0.417,
+          "Noise": 0.467,
+          "Headroom": 0.5,
+          "Expand": 0.267,
+          "Tilt": 0.5,
+          "Time Constant": 0.482,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "Satellite Link"
+        }
+      },
+      {
+        "name": "ENG Microwave",
+        "params": {
+          "Chroma": 1.0,
+          "Compress": 0.333,
+          "Emphasis": 0.75,
+          "Link Level": 0.333,
+          "Noise": 0.6,
+          "Headroom": 0.576,
+          "Expand": 0.3,
+          "Tilt": 0.425,
+          "Time Constant": 0.567,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "ENG Microwave"
+        }
+      },
+      {
+        "name": "Encode Only",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.5,
+          "Emphasis": 0.75,
+          "Link Level": 0.5,
+          "Noise": 0.1,
+          "Headroom": 0.369,
+          "Expand": 0.0,
+          "Tilt": 1.0,
+          "Time Constant": 0.357,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "Encode Only"
+        }
+      },
+      {
+        "name": "Decode Only",
+        "params": {
+          "Chroma": 0.0,
+          "Compress": 0.0,
+          "Emphasis": 0.75,
+          "Link Level": 0.5,
+          "Noise": 0.1,
+          "Headroom": 0.0,
+          "Expand": 0.5,
+          "Tilt": 0.0,
+          "Time Constant": 0.357,
+          "Pivot": 0.823,
+          "Max Gain": 0.5,
+          "Preset": "Decode Only"
+        }
+      },
+      {
+        "name": "Weak Link",
+        "params": {
+          "Link Level": 0.3,
+          "Noise": 0.45
+        }
+      },
+      {
+        "name": "Wrong Decoder",
+        "params": {
+          "Compress": 0.333,
+          "Expand": 0.55
+        }
+      },
+      {
+        "name": "Emphasis Mismatch",
+        "params": {
+          "Emphasis": 0.7,
+          "Tilt": 0.8
+        }
+      },
+      {
+        "name": "Slow Smear",
+        "params": {
+          "Time Constant": 0.85,
+          "Compress": 0.5,
+          "Expand": 0.5
+        }
+      }
+    ]
+  }
+}

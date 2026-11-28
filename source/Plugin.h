@@ -75,6 +75,8 @@ public:
 	/// Drive the clock from a test harness rather than from a host. See the
 	/// unit detection in `ProcessOpenGL`.
 	void SetClockScaleForTest( double scale );
+	/// The band-weighted audio envelope the shader is handed, for the harness.
+	float AudioEnvelopeForTest() const { return audioEnvelope; }
 
 	enum ParamID : FFUInt32
 	{

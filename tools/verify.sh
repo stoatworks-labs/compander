@@ -192,7 +192,7 @@ section "the model and the picture"
 # caught. The rest render through the real plugin class.
 #---------------------------------------------------------------------------
 if [ -x "$build/cmtest" ]; then
-	for check in --flat --roundtrip --detector --transparent --anisotropy --presets; do
+	for check in --flat --roundtrip --detector --transparent --anisotropy --presets --repeat; do
 		if "$build/cmtest" "$check" >/dev/null 2>&1; then
 			pass "cmtest $check"
 		else
@@ -359,6 +359,30 @@ fi
 
 #---------------------------------------------------------------------------
 printf '\n'
+# ---------------------------------------------------------------------------
+# Resolume's own preset menu.
+#
+# presets/arena.json is generated from source/Presets.h, and the XML CMake compiles in is built from presets/arena.json by
+# stoatworks-backend/resolume-presets. Both must be current. The kit lives outside this repo,
+# so a machine without the backend checkout skips that half.
+# ---------------------------------------------------------------------------
+section "Arena presets"
+if python3 tools/arena_presets_table.py --check >/dev/null; then
+	pass "presets/arena.json agrees with source/Presets.h"
+else
+	fail "presets/arena.json is stale: run tools/arena_presets_table.py"
+fi
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [ -f "$KIT" ]; then
+	if python3 "$KIT" build . --check >/dev/null; then
+		pass "presets/arena/**.xml agrees with presets/arena.json"
+	else
+		fail "presets/arena/**.xml is stale: run $KIT build ."
+	fi
+else
+	skip "the XML: no preset kit at $KIT (set ARENA_PRESETS_KIT)"
+fi
+
 if [ "$failures" -eq 0 ]; then
 	printf '\033[32mall checks passed\033[0m (%d skipped)\n' "$skipped"
 	exit 0

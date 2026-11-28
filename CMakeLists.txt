@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Compander
-    VERSION 0.1.4
+    VERSION 0.1.5
     LANGUAGES CXX
 )
 
@@ -105,10 +105,19 @@ add_library(compander_core OBJECT
     source/shaders/Passes.cpp
     source/Plugin.h
     source/Plugin.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 target_include_directories(compander_core PUBLIC source)
 target_link_libraries(compander_core PUBLIC ffgl::sdk compander_model)
 set_target_properties(compander_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folder on first load under a ledger keyed by
+# CM01. See source/ArenaPresets.h.
+# Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(compander_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" CM01)
 
 # On Windows/Linux the SDK headers we include pull in <GL/glew.h>. The SDK links
 # GLEW privately, so consumers need it too -- for the include path, and for the

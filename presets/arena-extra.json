@@ -1,0 +1,33 @@
+{
+  "both": [
+    {
+      "name": "Weak Link",
+      "params": {
+        "Link Level": 0.3,
+        "Noise": 0.45
+      }
+    },
+    {
+      "name": "Wrong Decoder",
+      "params": {
+        "Compress": 0.333,
+        "Expand": 0.55
+      }
+    },
+    {
+      "name": "Emphasis Mismatch",
+      "params": {
+        "Emphasis": 0.7,
+        "Tilt": 0.8
+      }
+    },
+    {
+      "name": "Slow Smear",
+      "params": {
+        "Time Constant": 0.85,
+        "Compress": 0.5,
+        "Expand": 0.5
+      }
+    }
+  ]
+}
