@@ -34,7 +34,9 @@ line after line.
 > can't supply), and no two presets render the same frame.
 >
 > It's been **loaded into Resolume Arena 7.27.1, put on a layer and run on real footage**, with
-> its controls, groups and factory presets read back out of the running host.
+> its controls, groups and factory presets read back out of the running host. From v0.1.5 its
+> presets in Resolume's own menu have been checked in Arena 7.29 on macOS too: every one is
+> listed, and applying each gives exactly the values it should.
 >
 > Still open: **no audio spectrum has ever reached it.** The audio-reactive controls are wired up
 > and Resolume recognises them, but they've never been driven; see [Audio reactivity](#audio-reactivity)
@@ -42,7 +44,7 @@ line after line.
 > a test probe and has **never been opened in Resolve**. Try it on a spare layer before you put it
 > in a show.
 >
-> It's at v0.1.4, whose OpenFX build now tells the host that its output changes from frame to
+> It's at v0.1.5. Since v0.1.4 its OpenFX build tells the host that its output changes from frame to
 > frame (the noise floor moves), so a host that caches by that flag re-renders it. This codebase
 > was created with AI assistance, directed and reviewed by a human author.
 
@@ -198,6 +200,29 @@ Picking a preset sets the controls below it. Editing any of them afterwards fall
 signal and compand the halves against different laws; this plugin has one band, and the preset gets
 near the character by leaning the emphasis harder and slowing the detector.
 
+### Presets in Resolume's own menu
+
+From v0.1.5 Resolume's own preset menu, the dropdown at the top of the effect's panel, has
+fourteen: the ten factory presets, which also set the Preset control so the two agree, plus four
+the control doesn't have.
+
+| Preset | What it is |
+|---|---|
+| **Weak Link** | About 5 dB down into the link with the noise floor well up, so the shadows breathe. |
+| **Wrong Decoder** | A 2:1 compressor into a receiver expanding harder than that, at 1:2.65, so the round trip over-expands. |
+| **Emphasis Mismatch** | Heavy pre-emphasis into a receiver that takes too little of it back off: hard, glassy, edges ringing. |
+| **Slow Smear** | A matched pair with the detector slowed to about 6 ms, so the gain change pulls broad bands down the frame. |
+
+There's nothing to install. The first time Arena or Avenue loads Compander, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Compander/` (Avenue's own folder in Avenue)
+before Resolume reads that folder, so they're there on the first launch. Loaded anywhere but
+Resolume, it writes nothing. They leave **Mix**, **Sidechain**, the Audio group (**Audio**,
+**Audio Amount**, **Audio Band**, **Audio Tilt**) and Arena's own Opacity alone, so a preset
+changes the link without changing how much of it you're mixing in or what the music is doing to
+it. Compander only replaces a preset it wrote and you haven't changed: edit one and yours stays,
+delete one and it stays gone. Delete the whole folder to get them all back. Set
+`STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
 ---
 
 ## Recipes
@@ -233,7 +258,17 @@ expander knows nothing about what the transmitter's VCA was being fed, and that'
 behaviour rather than a simplification: drive both ends and the round trip cancels and the picture
 merely gets louder; drive one and the link mistracks in time with the music.
 
-⚠️ **This is the least-tested part of the plugin.** It's never been driven by a live spectrum.
+**The envelope is fast up and slow down.** A loud moment arrives at once and takes about a sixth
+of a second to fall away. From v0.1.5 that fall happens in Resolume too. Before v0.1.5 a draw
+with no time since the last one applied a whole release, and Resolume draws each instant more
+than once (the preview and the output), so on the second draw every falling level dropped
+straight back to the spectrum and the fall never happened. Now no time passed means no release;
+only the very first frame takes the level outright.
+
+⚠️ **This is the least-tested part of the plugin.** It's never been driven by a live spectrum. The
+release fix is checked in the offline harness against a synthetic spectrum (loud for five frames,
+then silence), drawn once and drawn three times a frame, and both give the same envelope; that is
+not Resolume's own FFT.
 
 **If it seems to do nothing**, the usual cause is the audio source picker pointing at something
 silent. The plugin can't tell that apart from a quiet track, so it says which in its log. Look for
@@ -282,6 +317,12 @@ mean it, match the two ratios.
 
 **Highlights have hard flat tops.** **Headroom** is running the encoded signal into the link's
 ceiling. Remember the control runs backwards, so turn it *down* for more headroom.
+
+**Audio flashes cut off instantly instead of falling away.** From v0.1.5 they shouldn't. Before
+v0.1.5 Resolume's second draw of each instant dropped every falling level straight back to the
+spectrum, so the sixth of a second of fall never happened (see
+[Audio reactivity](#audio-reactivity)). If you see it on v0.1.5 or later, it's a bug worth
+reporting, with the host, the version and the `audio input active` line from the log.
 
 ---
 

@@ -175,6 +175,14 @@ a deliberately wrong coefficient is caught. A flat field comes back
 byte-identical. Detail along the scan moves 6.7× while detail across it moves
 1.5×. All ten presets survive all three host behaviours. No dead controls. All
 nine shaders compile. Arena 7.27.1 lists the plugin. 0.73–1.09 ms at 1080p.
+`cmtest --repeat`: a synthetic spectrum, loud for five frames and then silent,
+drawn once a frame and three times a frame at the same time, gives the same
+audio envelope to 1e-5 over twenty frames and the same picture to the byte;
+two frames into the silence it is 0.6412 both ways, where the code before
+v0.1.5 gave 0.0000 for the repeated one (a zero `dt` applied a whole release).
+`tools/arena_presets_table.py --check` holds `presets/arena.json` to
+`source/Presets.h`, and the preset kit's `build . --check` holds the
+compiled-in XML to `presets/arena.json`.
 
 **Verified in the host, 2026-08-26.** Instantiated on a layer in Arena 7.27.1 and
 rendered on real footage. All 24 parameter names correct, all eight groups drawn
@@ -182,9 +190,16 @@ in order, declared defaults correct, About line correct — and **factory preset
 hold under the host's parameter pushes and fall back to Custom on a real edit**,
 which the fleet note on that pattern says had never been seen live.
 
+**Verified in the host, from v0.1.5.** In Arena 7.29 on macOS every preset is
+in Resolume's own menu, and adding the effect with each one gives exactly the
+values `presets/arena.json` asks for (`arena_presets.py check`, from
+stoatworks-backend/resolume-presets). That check sets values and reads them
+back.
+
 **Not verified.** ☠️ **No audio spectrum has ever reached the shader** — the test
 machine's Arena had composition audio at 0.0. The buffer parameter is declared
 correctly (Resolume draws its audio-source picker) but nothing has driven it. The
+v0.1.5 release fix is proved against the harness's synthetic spectrum only. The
 OpenFX build has only ever been driven by `ofxprobe`, never opened in Resolve.
 Windows builds in CI and ships in the v0.1.0 release, but has never been run.
 

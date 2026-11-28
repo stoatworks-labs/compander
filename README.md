@@ -137,6 +137,24 @@ up-link, an ENG microwave truck, and the two half-chains on their own.
 They're named for what they are rather than for whose trademark they are. This
 isn't anybody's product and doesn't claim to be a measurement of one.
 
+**Resolume's own preset menu** (the dropdown at the top of the effect's panel)
+has fourteen from v0.1.5: the ten above, which also set the Preset control so
+the two agree, plus four the control doesn't have. **Weak Link** is about 5 dB
+down into the link with the noise floor well up, so the shadows breathe;
+**Wrong Decoder** is a 2:1 compressor into a receiver expanding harder than
+that, at 1:2.65; **Emphasis Mismatch** is heavy pre-emphasis into a receiver
+that takes too little of it back off, so the edges ring; **Slow Smear** is a
+matched pair with the detector slowed to about 6 ms, so the gain change pulls
+broad bands down the frame. There's nothing to install: the first time Arena or
+Avenue loads Compander, it writes them into `Documents/Resolume
+Arena/Presets/Video Effects/SW Compander/` (Avenue's own folder in Avenue) before
+Resolume reads that folder. Loaded anywhere but Resolume, it writes nothing.
+They leave Mix, Sidechain, the Audio group (Audio, Audio Amount, Audio Band,
+Audio Tilt) and Arena's Opacity alone. Compander only replaces a preset it wrote
+and you haven't changed: edit one and yours stays, delete one and it stays gone.
+Delete the folder to get them all back, or set `STOATWORKS_ARENA_PRESETS=off` to
+stop it writing anything.
+
 ## Browser demo
 
 **<https://compander-demo.stoatworks-labs.com/>** runs the plugin's own eight shader
@@ -178,6 +196,14 @@ Verified by measurement, in `tools/verify.sh`:
 - all ten presets survive all three host behaviours, including the one that
   ignores parameter events, which is Resolume;
 - no control is dead, and no two presets render the same picture;
+- each frame drawn three times at the same moment, as Resolume does, leaves the
+  plugin where drawing it once does: with a synthetic spectrum, loud for five
+  frames and then silent, the audio envelope two frames into the silence is
+  0.6412 drawn once and 0.6412 drawn three times (`cmtest --repeat`; the code
+  before v0.1.5 gave 0.0000 for the repeated one);
+- Resolume's preset menu matches the Preset control
+  (`tools/arena_presets_table.py --check`, and the preset kit's
+  `build . --check` on the compiled-in XML);
 - 0.73–1.09 ms a frame at 1920×1080 on an M4 Max.
 
 Confirmed in Resolume Arena 7.27.1, on a layer, rendering real footage:
@@ -189,6 +215,19 @@ Confirmed in Resolume Arena 7.27.1, on a layer, rendering real footage:
   seconds of live rendering, and fall back to Custom on a real edit**;
 - Resolume draws the audio-source picker on the Audio input, so the FFT buffer is
   declared correctly.
+
+Confirmed in Resolume Arena 7.29 on macOS, from v0.1.5: every preset is in
+Resolume's own menu, and applying each one gives exactly the values it asks for
+(`arena_presets.py check`). That check sets values and reads them back.
+
+**From v0.1.5 the audio envelope falls away in Resolume as it was meant to.** It
+rises at once and falls over about a sixth of a second. Before v0.1.5 a draw with
+no time since the last one applied a whole release, and Resolume draws each
+instant more than once (the preview and the output), so on the second draw every
+falling level dropped straight to the spectrum and the fall never happened. Now
+no time passed means no release; only the very first frame takes the level
+outright. The fix is checked against a synthetic spectrum in the harness, not
+against Resolume's own, which still has never reached the plugin.
 
 **Not verified.** **No audio spectrum has ever reached the plugin**: the test
 machine's Arena had its composition audio muted, so there was nothing to analyse.
